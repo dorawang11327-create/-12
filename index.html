@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>藝術治療心靈畫室</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Noto Sans TC 圓潤字體風格 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 自訂主題樣式與星空動畫 */
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 20%, #3b358a 0%, #1a1b4b 55%, #111133 100%);
+            color: #f8f7ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 閃爍星星背景 */
+        .stars-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(2px 2px at 15% 18%, #ffd166, transparent),
+                radial-gradient(2px 2px at 82% 12%, #ffffff, transparent),
+                radial-gradient(1.5px 1.5px at 45% 28%, #f7a8b8, transparent),
+                radial-gradient(2.5px 2.5px at 72% 45%, #ffd166, transparent),
+                radial-gradient(1.5px 1.5px at 10% 75%, #ffffff, transparent),
+                radial-gradient(2px 2px at 88% 82%, #d0c4f7, transparent),
+                radial-gradient(1.5px 1.5px at 32% 88%, #ffd166, transparent),
+                radial-gradient(2px 2px at 60% 70%, #ffffff, transparent);
+            background-size: 100% 100%;
+            animation: twinkle 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* 復古瀏覽器視窗風格 */
+        .retro-window {
+            background: rgba(255, 255, 255, 0.96);
+            color: #2b2d7a;
+            border-radius: 28px;
+            border: 3px solid #d0c4f7;
+            box-shadow: 
+                0 20px 50px rgba(10, 10, 40, 0.6),
+                0 0 0 4px rgba(208, 196, 247, 0.2),
+                inset 0 2px 0 rgba(255, 255, 255, 1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .retro-window-dark {
+            background: linear-gradient(160deg, rgba(43, 45, 122, 0.92), rgba(26, 27, 75, 0.96));
+            color: #ffffff;
+            border-radius: 28px;
+            border: 3px solid #8a82e2;
+            box-shadow: 
+                0 24px 60px rgba(0, 0, 0, 0.55),
+                0 0 30px rgba(138, 130, 226, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .window-topbar {
+            background: linear-gradient(90deg, #2b2d7a, #4a3f99);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .dot-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        /* 粉紅漸層膠囊按鈕 */
+        .btn-pink {
+            background: linear-gradient(135deg, #ff85a2 0%, #f06595 100%);
+            color: #ffffff;
+            border: 2px solid #ffd6e0;
+            box-shadow: 0 6px 18px rgba(255, 133, 162, 0.45), inset 0 2px 0 rgba(255,255,255,0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(255, 133, 162, 0.6), inset 0 2px 0 rgba(255,255,255,0.5);
+        }
+        .btn-pink:active {
+            transform: translateY(1px);
+        }
+
+        /* 星空紫漸層按鈕 */
+        .btn-lavender {
+            background: linear-gradient(135deg, #6d5dfc 0%, #4a3f99 100%);
+            color: #ffffff;
+            border: 2px solid #d0c4f7;
+            box-shadow: 0 6px 16px rgba(74, 63, 153, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-lavender:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        /* 頁面切換 */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 畫布游標與選取防護 */
+        canvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* 拼貼物件樣式 */
+        .collage-item {
+            position: absolute;
+            cursor: move;
+            user-select: none;
+            transform-origin: center center;
+            transition: box-shadow 0.15s ease;
+        }
+        .collage-item.selected {
+            outline: 2px dashed #ff85a2;
+            outline-offset: 4px;
+        }
+        .collage-item.glued {
+            filter: drop-shadow(0 6px 8px rgba(43, 45, 122, 0.35));
+        }
+
+        /* 訊息提示框 (取代 alert) */
+        #toast-box {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(26, 27, 75, 0.96);
+            color: #ffd166;
+            border: 2px solid #d0c4f7;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            font-weight: 700;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+            z-index: 9999;
+            opacity: 0;
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        #toast-box.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="relative pb-12">
+    <!-- 背景星星 -->
+    <div class="stars-bg"></div>
+
+    <!-- 頂部浮動導覽列 (封面頁隱藏，內頁顯示方便切換) -->
+    <header id="main-nav" class="hidden sticky top-0 z-40 px-4 pt-3 pb-2">
+        <div class="max-w-6xl mx-auto bg-[#1a1b4b]/80 backdrop-blur-md border border-[#8a82e2]/50 rounded-full px-4 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+            <button onclick="navigateTo('cover')" class="flex items-center gap-2 text-white font-black text-sm sm:text-base hover:text-[#ffd166] transition">
+                <span class="w-7 h-7 rounded-full bg-gradient-to-tr from-[#ff85a2] to-[#ffd166] flex items-center justify-center text-[#1a1b4b] text-xs">✦</span>
+                <span>藝術治療心靈畫室</span>
+            </button>
+            <nav class="flex flex-wrap items-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold">
+                <button onclick="navigateTo('about')" class="nav-pill px-3 py-1.5 rounded-full text-white/85 hover:bg-white/15 transition" data-target="about">關於藝術治療</button>
+                <button onclick="navigateTo('quiz')" class="nav-pill px-3 py-1.5 rounded-full text-white/85 hover:bg-white/15 transition" data-target="quiz">心理測驗</button>
+                <button onclick="navigateTo('select')" class="nav-pill px-3 py-1.5 rounded-full text-white/85 hover:bg-white/15 transition" data-target="select">創作區域</button>
+                <button onclick="navigateTo('result')" class="nav-pill px-3 py-1.5 rounded-full text-white/85 hover:bg-white/15 transition hidden" id="nav-result-btn" data-target="result">AI 分析</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主內容容器 -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-10">
+
+        <!-- ===================================================== -->
+        <!-- 1. 封面頁 (Cover): Logo + 主題 + 進入按鈕 -->
+        <!-- ===================================================== -->
+        <section id="page-cover" class="page-section active">
+            <div class="max-w-3xl mx-auto retro-window-dark mt-6 sm:mt-12 cursor-pointer" onclick="navigateTo('about')">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                    </div>
+                    <span class="text-xs font-bold text-[#d0c4f7] tracking-widest">SPACE STUDIO</span>
+                </div>
+                <div class="relative p-8 sm:p-14 flex flex-col items-center justify-center text-center overflow-hidden min-h-[420px]">
+                    <!-- 夢幻星雲背景裝飾 SVG -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-80" viewBox="0 0 800 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="110" cy="110" r="36" fill="url(#planet1)"/>
+                        <ellipse cx="110" cy="110" rx="58" ry="12" transform="rotate(-18 110 110)" stroke="#ffd166" stroke-width="4" opacity="0.7"/>
+                        <circle cx="690" cy="100" r="44" fill="url(#planet2)"/>
+                        <path d="M0 390 Q200 320 400 380 T800 360 L800 480 L0 480 Z" fill="url(#nebulaCloud)" opacity="0.45"/>
+                        <path d="M60 220 L66 234 L80 240 L66 246 L60 260 L54 246 L40 240 L54 234 Z" fill="#ffd166"/>
+                        <path d="M720 260 L725 272 L737 277 L725 282 L720 294 L715 282 L703 277 L715 272 Z" fill="#ffd166"/>
+                        <circle cx="240" cy="70" r="4" fill="#fff"/>
+                        <circle cx="560" cy="60" r="5" fill="#f7a8b8"/>
+                        <defs>
+                            <radialGradient id="planet1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(95 95) scale(45)">
+                                <stop stop-color="#ffd166"/>
+                                <stop offset="1" stop-color="#ff85a2"/>
+                            </radialGradient>
+                            <radialGradient id="planet2" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(675 85) scale(55)">
+                                <stop stop-color="#a288e3"/>
+                                <stop offset="1" stop-color="#3b358a"/>
+                            </radialGradient>
+                            <linearGradient id="nebulaCloud" x1="0" y1="340" x2="800" y2="480" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6395ff"/>
+                                <stop offset="0.5" stop-color="#a288e3"/>
+                                <stop offset="1" stop-color="#ff85a2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <!-- Logo：四位原創星空宇宙小精靈 (SVG) -->
+                    <div class="relative z-10 w-full max-w-md mb-4 animate-float">
+                        <svg viewBox="0 0 420 180" class="w-full h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.4)]" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 粉紫雲朵精靈 (左) -->
+                            <g transform="translate(52, 46)">
+                                <ellipse cx="42" cy="86" rx="34" ry="20" fill="#a288e3" opacity="0.65"/>
+                                <path d="M18 68 C10 42 30 22 48 28 C66 22 82 40 72 68 Z" fill="#f7a8b8"/>
+                                <circle cx="44" cy="54" r="22" fill="#ffe5ec"/>
+                                <path d="M24 44 C28 24 62 24 66 44 C56 38 34 38 24 44 Z" fill="#9b5de5"/>
+                                <circle cx="36" cy="54" r="3" fill="#4a2c6b"/>
+                                <circle cx="52" cy="54" r="3" fill="#4a2c6b"/>
+                                <path d="M40 60 Q44 64 48 60" stroke="#e66789" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <circle cx="44" cy="24" r="6" fill="#ff85a2"/>
+                            </g>
+                            <!-- 藍色畫家精靈 (中主角) -->
+                            <g transform="translate(148, 12)">
+                                <ellipse cx="62" cy="128" rx="38" ry="18" fill="#6395ff" opacity="0.45"/>
+                                <!-- 身體與披風 -->
+                                <path d="M36 92 C28 122 42 134 62 134 C82 134 96 122 88 92 Z" fill="#6395ff"/>
+                                <!-- 頭與帽子 -->
+                                <circle cx="62" cy="64" r="32" fill="#e8f0ff"/>
+                                <path d="M28 56 C30 24 94 24 96 56 C86 44 38 44 28 56 Z" fill="#4672e3"/>
+                                <path d="M34 36 C24 22 38 14 48 26" fill="#6395ff"/>
+                                <path d="M90 36 C100 22 86 14 76 26" fill="#6395ff"/>
+                                <circle cx="50" cy="64" r="4" fill="#2b2d7a"/>
+                                <circle cx="74" cy="64" r="4" fill="#2b2d7a"/>
+                                <ellipse cx="42" cy="72" rx="4.5" ry="2.5" fill="#ff85a2" opacity="0.65"/>
+                                <ellipse cx="82" cy="72" rx="4.5" ry="2.5" fill="#ff85a2" opacity="0.65"/>
+                                <path d="M57 73 Q62 78 67 73" stroke="#2b2d7a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <!-- 手持星星 -->
+                                <path d="M92 90 L96 100 L107 101 L98 108 L101 119 L92 113 L83 119 L86 108 L77 101 L88 100 Z" fill="#ffd166" stroke="#fff" stroke-width="1.5"/>
+                            </g>
+                            <!-- 黃橙星星精靈 (右) -->
+                            <g transform="translate(262, 42)">
+                                <path d="M40 16 L49 36 L70 36 L54 50 L60 72 L40 60 L20 72 L26 50 L10 36 L31 36 Z" fill="#ff9f43"/>
+                                <circle cx="40" cy="54" r="22" fill="#fff3bf"/>
+                                <circle cx="32" cy="52" r="3.2" fill="#8f4f00"/>
+                                <circle cx="48" cy="52" r="3.2" fill="#8f4f00"/>
+                                <path d="M35 60 Q40 66 45 60" stroke="#e67700" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="26" cy="59" rx="3.5" ry="2" fill="#ff85a2" opacity="0.6"/>
+                                <ellipse cx="54" cy="59" rx="3.5" ry="2" fill="#ff85a2" opacity="0.6"/>
+                            </g>
+                            <!-- 小小藍星球精靈 (最右) -->
+                            <g transform="translate(332, 74)">
+                                <ellipse cx="36" cy="52" rx="32" ry="9" stroke="#74c0fc" stroke-width="4" fill="none" transform="rotate(-12 36 52)"/>
+                                <circle cx="36" cy="48" r="20" fill="#4dabf7"/>
+                                <circle cx="30" cy="46" r="2.5" fill="#1864ab"/>
+                                <circle cx="42" cy="46" r="2.5" fill="#1864ab"/>
+                                <path d="M33 52 Q36 55 39 52" stroke="#1864ab" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- 主題標題 -->
+                    <h1 class="relative z-10 text-4xl sm:text-5xl md:text-6xl font-black tracking-wide text-white drop-shadow-[0_4px_12px_rgba(255,133,162,0.75)] mb-8">
+                        藝術治療心靈畫室
+                    </h1>
+
+                    <!-- 簡潔的進入畫室按鈕 -->
+                    <button onclick="event.stopPropagation(); navigateTo('about');" class="relative z-10 btn-pink px-9 py-3.5 rounded-full text-lg font-black tracking-wider flex items-center gap-2">
+                        <span>進入畫室</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 2. 第一頁：關於藝術治療 -->
+        <!-- ===================================================== -->
+        <section id="page-about" class="page-section">
+            <div class="retro-window max-w-5xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold text-sm sm:text-base">關於藝術治療</span>
+                    </div>
+                    <span class="text-xs text-[#d0c4f7]">01 / 04</span>
+                </div>
+                <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div class="md:col-span-7 space-y-5">
+                        <h2 class="text-3xl sm:text-4xl font-black text-[#2b2d7a]">認識藝術治療</h2>
+                        <div class="space-y-4 text-[#3f3d73] text-base sm:text-lg leading-relaxed font-medium">
+                            <p class="bg-[#f3f0ff] p-4 rounded-2xl border border-[#d0c4f7]">
+                                <strong>藝術治療（Art Therapy）</strong>是一種結合視覺藝術創作與心理探索的溫柔陪伴方式。不需要高超的繪畫技巧，也不在乎作品「像不像」，每一筆色彩與形狀，都是你內心最真實的聲音。
+                            </p>
+                            <p>
+                                當言語無法完全表達那些說不出口的疲憊、焦慮或喜悅時，透過<strong>繪畫、拼貼或黏土雕塑</strong>，我們可以安全地釋放壓力，將無形的情緒轉化為看得見的創作，進而重新認識與擁抱自己。
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div class="bg-[#fff0f5] border border-[#f7a8b8] rounded-2xl p-3 text-center">
+                                <div class="text-2xl mb-1">🎨</div>
+                                <div class="text-xs sm:text-sm font-bold text-[#c2255c]">釋放壓力</div>
+                            </div>
+                            <div class="bg-[#fff9db] border border-[#ffd166] rounded-2xl p-3 text-center">
+                                <div class="text-2xl mb-1">🌱</div>
+                                <div class="text-xs sm:text-sm font-bold text-[#b45309]">情緒覺察</div>
+                            </div>
+                            <div class="bg-[#e7f5ff] border border-[#74c0fc] rounded-2xl p-3 text-center">
+                                <div class="text-2xl mb-1">✨</div>
+                                <div class="text-xs sm:text-sm font-bold text-[#1971c2]">自我療癒</div>
+                            </div>
+                        </div>
+                        <div class="pt-3">
+                            <button onclick="navigateTo('quiz')" class="btn-pink px-8 py-3 rounded-full text-base sm:text-lg font-black inline-flex items-center gap-2">
+                                <span>前往心理測驗</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 右側原創藍色畫家精靈 (SVG) -->
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="w-64 sm:w-72 animate-float">
+                            <svg viewBox="0 0 260 260" class="w-full h-auto drop-shadow-[0_14px_24px_rgba(74,63,153,0.25)]" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="130" cy="135" r="98" fill="#ede9fe"/>
+                                <path d="M55 68 L59 78 L69 82 L59 86 L55 96 L51 86 L41 82 L51 78 Z" fill="#ffd166"/>
+                                <path d="M210 56 L213 64 L221 67 L213 70 L210 78 L207 70 L199 67 L207 64 Z" fill="#ff85a2"/>
+                                <!-- 調色盤 -->
+                                <g transform="translate(26, 128) rotate(-15)">
+                                    <ellipse cx="48" cy="40" rx="44" ry="32" fill="#fff4d6" stroke="#d0c4f7" stroke-width="3"/>
+                                    <circle cx="28" cy="28" r="7" fill="#ff85a2"/>
+                                    <circle cx="48" cy="20" r="7" fill="#ffd166"/>
+                                    <circle cx="68" cy="28" r="7" fill="#6395ff"/>
+                                    <circle cx="72" cy="48" r="7" fill="#8ce99a"/>
+                                    <circle cx="32" cy="52" r="8" fill="#ede9fe"/>
+                                </g>
+                                <!-- 藍色畫家精靈 -->
+                                <g transform="translate(92, 52)">
+                                    <ellipse cx="62" cy="128" rx="40" ry="34" fill="#6395ff"/>
+                                    <circle cx="62" cy="70" r="40" fill="#e8f0ff"/>
+                                    <path d="M20 58 C24 20 100 20 104 58 C92 44 32 44 20 58 Z" fill="#4672e3"/>
+                                    <path d="M28 36 C16 18 32 10 44 24" fill="#6395ff"/>
+                                    <path d="M96 36 C108 18 92 10 80 24" fill="#6395ff"/>
+                                    <circle cx="48" cy="72" r="4.8" fill="#2b2d7a"/>
+                                    <circle cx="76" cy="72" r="4.8" fill="#2b2d7a"/>
+                                    <ellipse cx="38" cy="82" rx="5.5" ry="3" fill="#ff85a2" opacity="0.65"/>
+                                    <ellipse cx="86" cy="82" rx="5.5" ry="3" fill="#ff85a2" opacity="0.65"/>
+                                    <path d="M56 84 Q62 90 68 84" stroke="#2b2d7a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 3. 第二頁：心理測驗 (保留外部連結至 dorawang11327-create.github.io/-2/) -->
+        <!-- ===================================================== -->
+        <section id="page-quiz" class="page-section">
+            <div class="retro-window max-w-5xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold text-sm sm:text-base">心理測驗</span>
+                    </div>
+                    <span class="text-xs text-[#d0c4f7]">02 / 04</span>
+                </div>
+                <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div class="md:col-span-7 space-y-5">
+                        <h2 class="text-3xl sm:text-4xl font-black text-[#2b2d7a]">心境探索心理測驗</h2>
+                        <div class="bg-[#f3f0ff] border-2 border-[#d0c4f7] rounded-2xl p-5 text-[#3f3d73] leading-relaxed font-medium space-y-2">
+                            <p>我設計了一個溫暖的小測驗，透過直覺的問題，幫你聽見此時此刻內心的需要。</p>
+                            <p>點擊下方「開始測驗」將在新分頁開啟我的心理測驗網頁，完成測驗後歡迎回到這裡，挑選最適合當下心境的藝術創作媒材：<strong>繪畫、拼貼 或 黏土雕塑</strong>！</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                            <a href="https://dorawang11327-create.github.io/-2/" target="_blank" rel="noopener noreferrer" class="btn-pink px-9 py-3.5 rounded-full text-lg font-black tracking-wide inline-flex items-center gap-2">
+                                <span>開始測驗</span>
+                                <span>→</span>
+                            </a>
+                            <button onclick="navigateTo('select')" class="px-6 py-3 rounded-full border-2 border-[#8a82e2] text-[#4a3f99] font-bold hover:bg-[#f3f0ff] transition">
+                                前往選擇創作方式 →
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 右側原創藍色小精靈抱星星 (SVG) -->
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="w-60 sm:w-64 animate-float">
+                            <svg viewBox="0 0 240 240" class="w-full h-auto drop-shadow-[0_14px_24px_rgba(74,63,153,0.25)]" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="120" cy="125" r="90" fill="#fff0f5"/>
+                                <path d="M44 58 L48 68 L58 72 L48 76 L44 86 L40 76 L30 72 L40 68 Z" fill="#ffd166"/>
+                                <g transform="translate(58, 38)">
+                                    <ellipse cx="62" cy="126" rx="40" ry="34" fill="#6395ff"/>
+                                    <circle cx="62" cy="68" r="40" fill="#e8f0ff"/>
+                                    <path d="M20 56 C24 18 100 18 104 56 C92 42 32 42 20 56 Z" fill="#4672e3"/>
+                                    <path d="M28 34 C16 16 32 8 44 22" fill="#6395ff"/>
+                                    <path d="M96 34 C108 16 92 8 80 22" fill="#6395ff"/>
+                                    <circle cx="48" cy="70" r="4.8" fill="#2b2d7a"/>
+                                    <circle cx="76" cy="70" r="4.8" fill="#2b2d7a"/>
+                                    <ellipse cx="38" cy="80" rx="5.5" ry="3" fill="#ff85a2" opacity="0.65"/>
+                                    <ellipse cx="86" cy="80" rx="5.5" ry="3" fill="#ff85a2" opacity="0.65"/>
+                                    <path d="M56 82 Q62 88 68 82" stroke="#2b2d7a" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                    <!-- 抱著的大星星 -->
+                                    <path d="M62 96 L70 116 L92 118 L75 132 L80 154 L62 142 L44 154 L49 132 L32 118 L54 116 Z" fill="#ffd166" stroke="#fff" stroke-width="3"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 4. 第三頁：選擇創作方式 -->
+        <!-- ===================================================== -->
+        <section id="page-select" class="page-section">
+            <div class="retro-window max-w-5xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold text-sm sm:text-base">藝術治療創作區域</span>
+                    </div>
+                    <span class="text-xs text-[#d0c4f7]">03 / 04</span>
+                </div>
+                <div class="p-6 sm:p-10">
+                    <div class="text-center mb-8 space-y-2">
+                        <h2 class="text-3xl font-black text-[#2b2d7a]">選擇你的創作方式</h2>
+                        <p id="quiz-recommendation-banner" class="inline-block bg-[#fff0f5] text-[#c2255c] border border-[#f7a8b8] px-4 py-1.5 rounded-full text-sm font-bold">
+                            根據你的心境或心理測驗結果，自由選擇一種療癒媒材開始創作吧！
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 選項 1：繪畫 → 藍色畫家精靈 (SVG) -->
+                        <div id="card-paint" onclick="openWorkspace('paint')" class="cursor-pointer bg-gradient-to-b from-[#e7f5ff] to-white border-3 border-[#74c0fc] hover:border-[#ff85a2] rounded-3xl p-6 text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-full bg-[#d0ebff] flex items-center justify-center shadow-md mb-4 p-2">
+                                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                    <ellipse cx="60" cy="86" rx="26" ry="20" fill="#6395ff"/>
+                                    <circle cx="60" cy="50" r="24" fill="#e8f0ff"/>
+                                    <path d="M35 44 C38 22 82 22 85 44 C76 34 44 34 35 44 Z" fill="#4672e3"/>
+                                    <circle cx="51" cy="50" r="3" fill="#2b2d7a"/>
+                                    <circle cx="69" cy="50" r="3" fill="#2b2d7a"/>
+                                    <path d="M56 57 Q60 61 64 57" stroke="#2b2d7a" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                    <line x1="78" y1="78" x2="100" y2="50" stroke="#4672e3" stroke-width="5" stroke-linecap="round"/>
+                                    <circle cx="102" cy="48" r="5" fill="#ff85a2"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-black text-[#2b2d7a] mb-2">1. 繪畫</h3>
+                            <p class="text-sm text-[#4a3f99] mb-5 flex-1">提供水彩、蠟筆、彩色筆與原子筆四種媒材，搭配自由調色盤盡情揮灑情緒。</p>
+                            <span class="btn-lavender px-6 py-2 rounded-full text-sm font-bold w-full">進入繪畫視窗</span>
+                        </div>
+                        <!-- 選項 2：拼貼 → 黃橙星星精靈 (SVG) -->
+                        <div id="card-collage" onclick="openWorkspace('collage')" class="cursor-pointer bg-gradient-to-b from-[#fff9db] to-white border-3 border-[#ffd166] hover:border-[#ff85a2] rounded-3xl p-6 text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-full bg-[#fff3bf] flex items-center justify-center shadow-md mb-4 p-2">
+                                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M60 16 L71 42 L99 42 L77 59 L85 87 L60 71 L35 87 L43 59 L21 42 L49 42 Z" fill="#ff9f43"/>
+                                    <circle cx="60" cy="60" r="24" fill="#fff9db"/>
+                                    <circle cx="51" cy="58" r="3" fill="#8f4f00"/>
+                                    <circle cx="69" cy="58" r="3" fill="#8f4f00"/>
+                                    <path d="M55 66 Q60 71 65 66" stroke="#e67700" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-black text-[#2b2d7a] mb-2">2. 拼貼</h3>
+                            <p class="text-sm text-[#4a3f99] mb-5 flex-1">使用剪刀、手撕、膠水、膠帶與彩色色紙，在自由重組中拼湊出內心的風景。</p>
+                            <span class="btn-lavender px-6 py-2 rounded-full text-sm font-bold w-full">進入拼貼視窗</span>
+                        </div>
+                        <!-- 選項 3：黏土雕塑 → 粉紫雲朵精靈 (SVG) -->
+                        <div id="card-clay" onclick="openWorkspace('clay')" class="cursor-pointer bg-gradient-to-b from-[#f3f0ff] to-white border-3 border-[#d0c4f7] hover:border-[#ff85a2] rounded-3xl p-6 text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-full bg-[#ffe5ec] flex items-center justify-center shadow-md mb-4 p-2">
+                                <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                                    <ellipse cx="60" cy="86" rx="34" ry="18" fill="#a288e3" opacity="0.6"/>
+                                    <path d="M32 70 C24 44 46 26 60 32 C74 26 96 44 88 70 Z" fill="#f7a8b8"/>
+                                    <circle cx="60" cy="58" r="22" fill="#ffe5ec"/>
+                                    <path d="M40 48 C44 30 76 30 80 48 C70 42 50 42 40 48 Z" fill="#9b5de5"/>
+                                    <circle cx="52" cy="58" r="3" fill="#4a2c6b"/>
+                                    <circle cx="68" cy="58" r="3" fill="#4a2c6b"/>
+                                    <path d="M56 64 Q60 68 64 64" stroke="#e66789" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-black text-[#2b2d7a] mb-2">3. 黏土雕塑</h3>
+                            <p class="text-sm text-[#4a3f99] mb-5 flex-1">用滑鼠即時雕塑方形立體黏土，並加入不同顏色的水彩顏料揉合調色。</p>
+                            <span class="btn-lavender px-6 py-2 rounded-full text-sm font-bold w-full">進入黏土視窗</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 5. 創作視窗 1：繪畫 (Painting) -->
+        <!-- ===================================================== -->
+        <section id="page-paint" class="page-section">
+            <div class="retro-window max-w-6xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold">🖌️ 繪畫創作</span>
+                    </div>
+                    <button onclick="navigateTo('select')" class="text-xs font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-full transition">返回選擇</button>
+                </div>
+                <div class="p-4 sm:p-6 bg-[#f8f6ff]">
+                    <!-- 媒材選擇列 -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 mb-4">
+                        <button onclick="setPaintMedium('watercolor')" id="med-watercolor" class="medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-[#4a3f99] text-white border-[#4a3f99]">💧 水彩</button>
+                        <button onclick="setPaintMedium('crayon')" id="med-crayon" class="medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-white text-[#4a3f99] border-[#d0c4f7]">🖍️ 蠟筆</button>
+                        <button onclick="setPaintMedium('marker')" id="med-marker" class="medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-white text-[#4a3f99] border-[#d0c4f7]">🖊️ 彩色筆</button>
+                        <button onclick="setPaintMedium('pen')" id="med-pen" class="medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-white text-[#4a3f99] border-[#d0c4f7]">✒️ 原子筆</button>
+                        <div class="flex items-center gap-2 ml-2 bg-white px-3 py-1.5 rounded-full border-2 border-[#d0c4f7]">
+                            <span class="text-xs font-bold text-[#4a3f99]">粗細</span>
+                            <input type="range" id="paint-size" min="2" max="42" value="14" class="w-24 accent-[#ff85a2]">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <!-- 左側調色盤 -->
+                        <div class="lg:col-span-2 bg-white border-2 border-[#d0c4f7] rounded-2xl p-3 flex flex-col items-center gap-3 shadow-sm">
+                            <div class="text-xs font-black text-[#4a3f99]">🎨 調色盤</div>
+                            <div class="grid grid-cols-4 lg:grid-cols-2 gap-2" id="paint-swatches"></div>
+                            <label class="w-full flex flex-col items-center gap-1 pt-2 border-t border-[#eee] cursor-pointer">
+                                <span class="text-xs font-bold text-[#4a3f99]">自由調色</span>
+                                <input type="color" id="paint-custom-color" value="#ff85a2" class="w-10 h-10 rounded-full border-2 border-[#d0c4f7] cursor-pointer">
+                            </label>
+                        </div>
+                        <!-- 中央畫布 -->
+                        <div class="lg:col-span-8 bg-white border-3 border-[#d0c4f7] rounded-2xl overflow-hidden shadow-inner relative" id="paint-canvas-wrap">
+                            <canvas id="paint-canvas" class="w-full h-[380px] sm:h-[420px] block bg-white cursor-crosshair"></canvas>
+                        </div>
+                        <!-- 右側操作按鈕 -->
+                        <div class="lg:col-span-2 flex lg:flex-col justify-center gap-2">
+                            <button onclick="paintUndo()" class="flex-1 bg-white hover:bg-[#f3f0ff] border-2 border-[#d0c4f7] text-[#2b2d7a] font-bold py-3 px-4 rounded-2xl shadow-sm transition">↩ 復原</button>
+                            <button onclick="paintRedo()" class="flex-1 bg-white hover:bg-[#f3f0ff] border-2 border-[#d0c4f7] text-[#2b2d7a] font-bold py-3 px-4 rounded-2xl shadow-sm transition">↪ 重做</button>
+                            <button onclick="paintClear()" class="flex-1 bg-[#fff0f5] hover:bg-[#ffe0eb] border-2 border-[#f7a8b8] text-[#c2255c] font-bold py-3 px-4 rounded-2xl shadow-sm transition">🗑️ 清空</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <button onclick="finishArtwork('painting')" class="btn-pink px-10 py-3.5 rounded-full text-lg font-black inline-flex items-center gap-2">
+                            <span>完成創作，獲得 AI 分析</span>
+                            <span>✨</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 6. 創作視窗 2：拼貼 (Collage) -->
+        <!-- ===================================================== -->
+        <section id="page-collage" class="page-section">
+            <div class="retro-window max-w-6xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold">🖼️ 拼貼創作</span>
+                    </div>
+                    <button onclick="navigateTo('select')" class="text-xs font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-full transition">返回選擇</button>
+                </div>
+                <div class="p-4 sm:p-6 bg-[#f8f6ff]">
+                    <div class="text-center text-xs sm:text-sm font-bold text-[#4a3f99] mb-3" id="collage-hint">
+                        點選左側色紙加入畫布，可使用右側工具（剪刀裁剪、手撕邊緣、膠水固定、紙膠帶裝飾）。
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                        <!-- 左側色紙庫 -->
+                        <div class="lg:col-span-2 bg-white border-2 border-[#d0c4f7] rounded-2xl p-3 shadow-sm">
+                            <div class="text-xs font-black text-[#4a3f99] text-center mb-2">彩色色紙</div>
+                            <div class="grid grid-cols-4 lg:grid-cols-2 gap-2" id="collage-papers"></div>
+                            <button onclick="collageDeleteSelected()" class="w-full mt-3 text-xs font-bold py-2 rounded-xl bg-[#fff0f5] text-[#c2255c] border border-[#f7a8b8]">刪除選取</button>
+                            <button onclick="collageClear()" class="w-full mt-2 text-xs font-bold py-2 rounded-xl bg-gray-100 text-gray-600 border border-gray-300">清空畫布</button>
+                        </div>
+                        <!-- 中央拼貼畫布 -->
+                        <div class="lg:col-span-8">
+                            <div id="collage-board" class="relative w-full h-[380px] sm:h-[420px] bg-white border-3 border-[#d0c4f7] rounded-2xl overflow-hidden shadow-inner">
+                                <!-- 色紙與膠帶會動態加到這裡 -->
+                            </div>
+                        </div>
+                        <!-- 右側工具欄 -->
+                        <div class="lg:col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-2">
+                            <button onclick="setCollageTool('move')" id="ctool-move" class="ctool-btn bg-[#4a3f99] text-white border-2 border-[#4a3f99] font-bold py-2.5 px-3 rounded-2xl text-sm">✋ 移動</button>
+                            <button onclick="setCollageTool('scissors')" id="ctool-scissors" class="ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm">✂️ 剪刀</button>
+                            <button onclick="setCollageTool('tear')" id="ctool-tear" class="ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm">📄 手撕</button>
+                            <button onclick="setCollageTool('glue')" id="ctool-glue" class="ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm">🧴 膠水</button>
+                            <button onclick="setCollageTool('tape')" id="ctool-tape" class="ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm col-span-2 lg:col-span-1">🩹 膠帶</button>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="finishArtwork('collage')" class="btn-pink px-10 py-3.5 rounded-full text-lg font-black inline-flex items-center gap-2">
+                            <span>完成創作，獲得 AI 分析</span>
+                            <span>✨</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 7. 創作視窗 3：黏土雕塑 (Clay Sculpting) -->
+        <!-- ===================================================== -->
+        <section id="page-clay" class="page-section">
+            <div class="retro-window max-w-6xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold">🫧 黏土雕塑</span>
+                    </div>
+                    <button onclick="navigateTo('select')" class="text-xs font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-full transition">返回選擇</button>
+                </div>
+                <div class="p-4 sm:p-6 bg-[#f8f6ff]">
+                    <div class="text-center text-xs sm:text-sm font-bold text-[#4a3f99] mb-3">
+                        按住滑鼠左鍵在方形黏土上拖曳即可捏塑變形，切換右側水彩顏料可揉入黏土調色！
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                        <!-- 左側塑形工具 -->
+                        <div class="lg:col-span-2 flex lg:flex-col justify-center gap-2">
+                            <button onclick="setClayMode('push')" id="clay-push" class="clay-mode-btn flex-1 bg-[#4a3f99] text-white border-2 border-[#4a3f99] font-bold py-3 px-3 rounded-2xl text-sm">👆 推拉塑形</button>
+                            <button onclick="setClayMode('paint')" id="clay-paint" class="clay-mode-btn flex-1 bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-3 px-3 rounded-2xl text-sm">🎨 水彩調色</button>
+                            <button onclick="setClayMode('smooth')" id="clay-smooth" class="clay-mode-btn flex-1 bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-3 px-3 rounded-2xl text-sm">✨ 平滑柔化</button>
+                            <button onclick="resetClay()" class="flex-1 bg-[#fff0f5] text-[#c2255c] border-2 border-[#f7a8b8] font-bold py-3 px-3 rounded-2xl text-sm">🔄 重置黏土</button>
+                        </div>
+                        <!-- 中央 3D 質感黏土轉盤畫布 -->
+                        <div class="lg:col-span-8 bg-gradient-to-b from-[#e8e3ff] to-[#d5cff7] border-3 border-[#d0c4f7] rounded-2xl overflow-hidden shadow-inner">
+                            <canvas id="clay-canvas" class="w-full h-[380px] sm:h-[420px] block cursor-grab active:cursor-grabbing"></canvas>
+                        </div>
+                        <!-- 右側水彩顏料圓盤 -->
+                        <div class="lg:col-span-2 bg-white border-2 border-[#d0c4f7] rounded-2xl p-3 flex flex-col items-center gap-2 shadow-sm">
+                            <div class="text-xs font-black text-[#4a3f99]">水彩顏料</div>
+                            <div class="grid grid-cols-5 lg:grid-cols-2 gap-2" id="clay-colors"></div>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <button onclick="finishArtwork('clay')" class="btn-pink px-10 py-3.5 rounded-full text-lg font-black inline-flex items-center gap-2">
+                            <span>完成創作，獲得 AI 分析</span>
+                            <span>✨</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 8. 最終頁：AI 分析結果 + 作品展示 + 合併圖片下載 -->
+        <!-- ===================================================== -->
+        <section id="page-result" class="page-section">
+            <div class="retro-window max-w-5xl mx-auto">
+                <div class="window-topbar">
+                    <div class="flex items-center gap-2">
+                        <span class="dot-btn bg-[#ff6b81]"></span>
+                        <span class="dot-btn bg-[#ffd166]"></span>
+                        <span class="dot-btn bg-[#7bed9f]"></span>
+                        <span class="ml-3 text-white font-bold">✨ AI 分析結果</span>
+                    </div>
+                    <button onclick="navigateTo('select')" class="text-xs font-bold bg-white/20 hover:bg-white/30 text-white px-3 py-1 rounded-full transition">再創作一次</button>
+                </div>
+                <div class="p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center bg-gradient-to-br from-[#f8f6ff] to-[#ede9fe]">
+                    <!-- 左側：原創藍色魔法精靈 + 作品預覽 -->
+                    <div class="md:col-span-5 flex flex-col items-center">
+                        <div class="w-28 -mb-4 z-10 animate-float">
+                            <svg viewBox="0 0 180 140" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                                <g transform="translate(30, 10)">
+                                    <ellipse cx="60" cy="90" rx="34" ry="30" fill="#6395ff"/>
+                                    <circle cx="60" cy="48" r="32" fill="#e8f0ff"/>
+                                    <path d="M28 40 Q32 8 60 12 Q88 8 92 40 Z" fill="#4672e3"/>
+                                    <circle cx="48" cy="48" r="4" fill="#2b2d7a"/>
+                                    <circle cx="72" cy="48" r="4" fill="#2b2d7a"/>
+                                    <path d="M55 56 Q60 61 65 56" stroke="#2b2d7a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="bg-white p-3 rounded-2xl border-3 border-[#d0c4f7] shadow-lg w-full pt-6">
+                            <img id="result-artwork-img" src="" alt="你的作品" class="w-full h-auto rounded-xl bg-white object-contain max-h-64">
+                            <div class="text-center text-xs font-bold text-[#4a3f99] mt-2">你的作品</div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：AI 分析與鼓勵話語 -->
+                    <div class="md:col-span-7 space-y-5">
+                        <div class="inline-block bg-[#4a3f99] text-white px-5 py-1.5 rounded-full font-black text-lg">AI 分析結果</div>
+                        <div id="ai-loading" class="hidden bg-white rounded-2xl p-6 border-2 border-[#d0c4f7] text-center space-y-3">
+                            <div class="w-10 h-10 border-4 border-[#d0c4f7] border-t-[#ff85a2] rounded-full animate-spin mx-auto"></div>
+                            <p class="font-bold text-[#4a3f99]">星空精靈正在溫柔傾聽你的作品...</p>
+                        </div>
+                        <div id="ai-content-box" class="space-y-4">
+                            <div class="bg-white rounded-2xl p-5 border-2 border-[#d0c4f7] shadow-sm text-[#2b2d7a] leading-relaxed font-medium" id="ai-analysis-text">
+                                正在準備專屬分析...
+                            </div>
+                            <div class="relative bg-[#fff9db] border-2 border-[#ffd166] rounded-2xl p-5 text-[#995c00] font-bold shadow-sm">
+                                <div class="text-xs text-[#e67700] mb-1">⭐ 給你的鼓勵話語！</div>
+                                <div id="ai-encouragement-text" class="text-base sm:text-lg">你已經做得很好了，謝謝願意傾聽自己的內心。</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="downloadCombinedImage()" class="btn-pink px-9 py-3.5 rounded-full text-lg font-black inline-flex items-center gap-2">
+                                <span>下載作品</span>
+                                <span>↓</span>
+                            </button>
+                            <button onclick="navigateTo('select')" class="px-6 py-3 rounded-full border-2 border-[#8a82e2] text-[#4a3f99] font-bold hover:bg-white transition">
+                                繼續創作
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 提示訊息框 -->
+    <div id="toast-box"></div>
+
+    <script>
+        /* =========================================================
+           全域狀態與導覽控制
+        ========================================================= */
+        const state = {
+            currentPage: 'cover',
+            recommendedMedium: null,
+            lastMedium: 'painting',
+            lastArtworkDataUrl: '',
+            usedColors: new Set(),
+            strokeCount: 0,
+            aiAnalysis: '',
+            aiEncouragement: ''
+        };
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.classList.add('active');
+            state.currentPage = pageId;
+
+            const nav = document.getElementById('main-nav');
+            if (pageId === 'cover') {
+                nav.classList.add('hidden');
+            } else {
+                nav.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                if (btn.dataset.target === pageId) {
+                    btn.classList.add('bg-[#ff85a2]', 'text-white');
+                } else {
+                    btn.classList.remove('bg-[#ff85a2]', 'text-white');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (pageId === 'paint') initPaintCanvas();
+            if (pageId === 'collage') initCollageBoard();
+            if (pageId === 'clay') initClayCanvas();
+        }
+
+        function openWorkspace(type) {
+            navigateTo(type);
+        }
+
+        /* =========================================================
+           1. 繪畫 (Painting)
+        ========================================================= */
+        let paintCtx, paintCanvas, paintInited = false;
+        let isPainting = false;
+        let paintMedium = 'watercolor';
+        let paintColor = '#ff85a2';
+        let paintHistory = [];
+        let paintRedoStack = [];
+        const paintPalette = ['#ff85a2', '#ffd166', '#6395ff', '#8ce99a', '#b197fc', '#ff922b', '#4a3f99', '#2b2d7a'];
+
+        function initPaintCanvas() {
+            paintCanvas = document.getElementById('paint-canvas');
+            paintCtx = paintCanvas.getContext('2d');
+            if (!paintInited) {
+                const swatches = document.getElementById('paint-swatches');
+                swatches.innerHTML = paintPalette.map(c => `
+                    <button onclick="selectPaintColor('${c}')" class="w-8 h-8 rounded-full border-2 border-white shadow ring-2 ring-[#d0c4f7] hover:scale-110 transition" style="background:${c}"></button>
+                `).join('');
+
+                document.getElementById('paint-custom-color').addEventListener('input', e => {
+                    selectPaintColor(e.target.value);
+                });
+
+                paintCanvas.addEventListener('pointerdown', startPaint);
+                paintCanvas.addEventListener('pointermove', drawPaint);
+                window.addEventListener('pointerup', endPaint);
+                paintInited = true;
+            }
+
+            const rect = paintCanvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            const prevData = paintCanvas.width > 0 ? paintCanvas.toDataURL() : null;
+            paintCanvas.width = Math.max(300, rect.width) * dpr;
+            paintCanvas.height = 420 * dpr;
+            paintCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            paintCtx.fillStyle = '#ffffff';
+            paintCtx.fillRect(0, 0, rect.width, 420);
+
+            if (prevData && paintHistory.length > 0) {
+                const img = new Image();
+                img.onload = () => paintCtx.drawImage(img, 0, 0, rect.width, 420);
+                img.src = prevData;
+            } else {
+                savePaintHistory();
+            }
+        }
+
+        function selectPaintColor(c) {
+            paintColor = c;
+            document.getElementById('paint-custom-color').value = c;
+            showToast(`已選擇顏色`);
+        }
+
+        function setPaintMedium(m) {
+            paintMedium = m;
+            document.querySelectorAll('.medium-btn').forEach(b => {
+                b.className = 'medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-white text-[#4a3f99] border-[#d0c4f7]';
+            });
+            document.getElementById(`med-${m}`).className = 'medium-btn px-4 py-2 rounded-full font-bold text-sm border-2 bg-[#4a3f99] text-white border-[#4a3f99]';
+        }
+
+        function getCanvasPos(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function startPaint(e) {
+            isPainting = true;
+            state.usedColors.add(paintColor);
+            state.strokeCount++;
+            const pos = getCanvasPos(e, paintCanvas);
+            paintCtx.beginPath();
+            paintCtx.moveTo(pos.x, pos.y);
+            drawPaint(e);
+        }
+
+        function drawPaint(e) {
+            if (!isPainting) return;
+            const pos = getCanvasPos(e, paintCanvas);
+            const size = parseInt(document.getElementById('paint-size').value, 10);
+
+            paintCtx.save();
+            if (paintMedium === 'watercolor') {
+                paintCtx.globalAlpha = 0.16;
+                paintCtx.fillStyle = paintColor;
+                paintCtx.beginPath();
+                paintCtx.arc(pos.x, pos.y, size * 1.15, 0, Math.PI * 2);
+                paintCtx.fill();
+            } else if (paintMedium === 'crayon') {
+                paintCtx.fillStyle = paintColor;
+                paintCtx.globalAlpha = 0.45;
+                for (let i = 0; i < 14; i++) {
+                    const ox = (Math.random() - 0.5) * size * 1.2;
+                    const oy = (Math.random() - 0.5) * size * 1.2;
+                    paintCtx.fillRect(pos.x + ox, pos.y + oy, 2.2, 2.2);
+                }
+            } else if (paintMedium === 'marker') {
+                paintCtx.globalAlpha = 0.85;
+                paintCtx.strokeStyle = paintColor;
+                paintCtx.lineWidth = size;
+                paintCtx.lineCap = 'round';
+                paintCtx.lineJoin = 'round';
+                paintCtx.lineTo(pos.x, pos.y);
+                paintCtx.stroke();
+            } else {
+                paintCtx.globalAlpha = 1;
+                paintCtx.strokeStyle = paintColor;
+                paintCtx.lineWidth = Math.max(1.5, size * 0.25);
+                paintCtx.lineCap = 'round';
+                paintCtx.lineTo(pos.x, pos.y);
+                paintCtx.stroke();
+            }
+            paintCtx.restore();
+        }
+
+        function endPaint() {
+            if (!isPainting) return;
+            isPainting = false;
+            paintCtx.beginPath();
+            savePaintHistory();
+        }
+
+        function savePaintHistory() {
+            paintHistory.push(paintCanvas.toDataURL());
+            if (paintHistory.length > 20) paintHistory.shift();
+            paintRedoStack = [];
+        }
+
+        function paintUndo() {
+            if (paintHistory.length <= 1) return;
+            paintRedoStack.push(paintHistory.pop());
+            restorePaintData(paintHistory[paintHistory.length - 1]);
+        }
+
+        function paintRedo() {
+            if (paintRedoStack.length === 0) return;
+            const next = paintRedoStack.pop();
+            paintHistory.push(next);
+            restorePaintData(next);
+        }
+
+        function restorePaintData(url) {
+            const img = new Image();
+            const rect = paintCanvas.getBoundingClientRect();
+            img.onload = () => {
+                paintCtx.clearRect(0, 0, rect.width, 420);
+                paintCtx.drawImage(img, 0, 0, rect.width, 420);
+            };
+            img.src = url;
+        }
+
+        function paintClear() {
+            const rect = paintCanvas.getBoundingClientRect();
+            paintCtx.fillStyle = '#ffffff';
+            paintCtx.fillRect(0, 0, rect.width, 420);
+            savePaintHistory();
+            showToast('已清空畫布');
+        }
+
+        /* =========================================================
+           2. 拼貼 (Collage)
+        ========================================================= */
+        let collageInited = false;
+        let collageTool = 'move';
+        let selectedCollageEl = null;
+        const collageColors = ['#ff85a2', '#ffd166', '#74c0fc', '#8ce99a', '#b197fc', '#ff922b', '#f783ac', '#a5d8ff'];
+
+        function initCollageBoard() {
+            if (collageInited) return;
+            const container = document.getElementById('collage-papers');
+            container.innerHTML = collageColors.map(c => `
+                <button onclick="addCollagePaper('${c}')" class="h-12 rounded-xl border-2 border-white shadow hover:scale-105 transition" style="background:${c}"></button>
+            `).join('');
+            collageInited = true;
+            addCollagePaper('#ff85a2');
+            addCollagePaper('#74c0fc');
+        }
+
+        function setCollageTool(t) {
+            collageTool = t;
+            document.querySelectorAll('.ctool-btn').forEach(b => {
+                b.className = b.id === 'ctool-tape'
+                    ? 'ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm col-span-2 lg:col-span-1'
+                    : 'ctool-btn bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-2.5 px-3 rounded-2xl text-sm';
+            });
+            const active = document.getElementById(`ctool-${t}`);
+            active.className = active.className.replace('bg-white text-[#2b2d7a] border-[#d0c4f7]', 'bg-[#4a3f99] text-white border-[#4a3f99]');
+
+            const hints = {
+                move: '拖曳移動色紙，自由安排構圖。',
+                scissors: '點擊畫布上的色紙，將它裁剪成不同幾何形狀！',
+                tear: '點擊畫布上的色紙，為它撕出不規則鋸齒邊緣！',
+                glue: '點擊畫布上的色紙，塗上膠水增加陰影與固定效果！',
+                tape: '點擊畫布空白處或色紙，貼上可愛的半透明紙膠帶！'
+            };
+            document.getElementById('collage-hint').textContent = hints[t];
+
+            if (t === 'tape') {
+                document.getElementById('collage-board').onclick = placeTapeOnBoard;
+            } else {
+                document.getElementById('collage-board').onclick = null;
+            }
+        }
+
+        function addCollagePaper(color) {
+            const board = document.getElementById('collage-board');
+            const el = document.createElement('div');
+            el.className = 'collage-item';
+            el.style.width = '110px';
+            el.style.height = '110px';
+            el.style.background = color;
+            el.style.left = (40 + Math.random() * 180) + 'px';
+            el.style.top = (40 + Math.random() * 160) + 'px';
+            el.style.borderRadius = '12px';
+            el.dataset.color = color;
+            el.dataset.clipIndex = '0';
+            state.usedColors.add(color);
+            state.strokeCount++;
+
+            el.addEventListener('pointerdown', e => {
+                e.stopPropagation();
+                selectCollageItem(el);
+
+                if (collageTool === 'scissors') {
+                    const clips = [
+                        'polygon(50% 0%, 0% 100%, 100% 100%)',
+                        'circle(48% at 50% 50%)',
+                        'polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%)',
+                        'polygon(0% 0%, 100% 25%, 85% 100%, 15% 85%)'
+                    ];
+                    const idx = (parseInt(el.dataset.clipIndex, 10) + 1) % clips.length;
+                    el.dataset.clipIndex = idx;
+                    el.style.clipPath = clips[idx];
+                    showToast('已用剪刀裁剪形狀 ✂️');
+                    return;
+                }
+                if (collageTool === 'tear') {
+                    el.style.clipPath = 'polygon(0% 8%, 12% 0%, 26% 7%, 42% 1%, 58% 9%, 75% 0%, 90% 8%, 100% 2%, 96% 24%, 100% 48%, 94% 72%, 100% 94%, 82% 100%, 64% 92%, 48% 100%, 30% 93%, 12% 100%, 0% 90%, 5% 65%, 0% 40%)';
+                    showToast('已撕出邊緣質感 📄');
+                    return;
+                }
+                if (collageTool === 'glue') {
+                    el.classList.add('glued');
+                    el.style.zIndex = 2;
+                    showToast('已塗上膠水固定 🧴');
+                    return;
+                }
+
+                const boardRect = board.getBoundingClientRect();
+                const startX = e.clientX - el.offsetLeft;
+                const startY = e.clientY - el.offsetTop;
+                const onMove = ev => {
+                    el.style.left = Math.max(0, Math.min(boardRect.width - 40, ev.clientX - startX)) + 'px';
+                    el.style.top = Math.max(0, Math.min(boardRect.height - 40, ev.clientY - startY)) + 'px';
+                };
+                const onUp = () => {
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+            });
+
+            board.appendChild(el);
+            selectCollageItem(el);
+        }
+
+        function placeTapeOnBoard(e) {
+            if (collageTool !== 'tape') return;
+            const board = document.getElementById('collage-board');
+            const rect = board.getBoundingClientRect();
+            const tape = document.createElement('div');
+            tape.className = 'collage-item';
+            tape.style.width = '90px';
+            tape.style.height = '24px';
+            tape.style.background = 'rgba(255, 209, 102, 0.72)';
+            tape.style.borderLeft = '2px dashed rgba(255,255,255,0.8)';
+            tape.style.borderRight = '2px dashed rgba(255,255,255,0.8)';
+            tape.style.left = (e.clientX - rect.left - 45) + 'px';
+            tape.style.top = (e.clientY - rect.top - 12) + 'px';
+            tape.style.transform = `rotate(${(Math.random() - 0.5) * 40}deg)`;
+            tape.style.zIndex = 20;
+            board.appendChild(tape);
+            showToast('已貼上紙膠帶 🩹');
+        }
+
+        function selectCollageItem(el) {
+            document.querySelectorAll('.collage-item').forEach(i => i.classList.remove('selected'));
+            selectedCollageEl = el;
+            if (el) el.classList.add('selected');
+        }
+
+        function collageDeleteSelected() {
+            if (selectedCollageEl) {
+                selectedCollageEl.remove();
+                selectedCollageEl = null;
+            }
+        }
+
+        function collageClear() {
+            document.getElementById('collage-board').innerHTML = '';
+            selectedCollageEl = null;
+            showToast('已清空拼貼畫布');
+        }
+
+        function exportCollageToDataUrl() {
+            const board = document.getElementById('collage-board');
+            const rect = board.getBoundingClientRect();
+            const c = document.createElement('canvas');
+            c.width = 800;
+            c.height = 480;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            const sx = c.width / rect.width;
+            const sy = c.height / rect.height;
+            Array.from(board.children).forEach(el => {
+                ctx.save();
+                const x = el.offsetLeft * sx;
+                const y = el.offsetTop * sy;
+                const w = el.offsetWidth * sx;
+                const h = el.offsetHeight * sy;
+                ctx.fillStyle = el.style.background || '#ff85a2';
+                if (el.classList.contains('glued')) {
+                    ctx.shadowColor = 'rgba(43,45,122,0.3)';
+                    ctx.shadowBlur = 12;
+                    ctx.shadowOffsetY = 5;
+                }
+                ctx.fillRect(x, y, w, h);
+                ctx.restore();
+            });
+            return c.toDataURL('image/png');
+        }
+
+        /* =========================================================
+           3. 黏土雕塑 (Clay Sculpting)
+        ========================================================= */
+        let clayCanvas, clayCtx, clayInited = false;
+        let clayMode = 'push';
+        let clayPaintColor = { r: 255, g: 133, b: 162 };
+        let clayPoints = [];
+        let clayDragging = false;
+        const clayPalette = ['#ff85a2', '#ffd166', '#6395ff', '#8ce99a', '#b197fc', '#ff922b', '#ffffff', '#2b2d7a'];
+
+        function initClayCanvas() {
+            clayCanvas = document.getElementById('clay-canvas');
+            clayCtx = clayCanvas.getContext('2d');
+            if (!clayInited) {
+                const paletteEl = document.getElementById('clay-colors');
+                paletteEl.innerHTML = clayPalette.map(hex => `
+                    <button onclick="selectClayColor('${hex}')" class="w-8 h-8 rounded-full border-2 border-white shadow ring-2 ring-[#d0c4f7] hover:scale-110 transition" style="background:${hex}"></button>
+                `).join('');
+                clayCanvas.addEventListener('pointerdown', e => { clayDragging = true; sculptClay(e); });
+                clayCanvas.addEventListener('pointermove', e => { if (clayDragging) sculptClay(e); });
+                window.addEventListener('pointerup', () => clayDragging = false);
+                clayInited = true;
+            }
+            const rect = clayCanvas.parentElement.getBoundingClientRect();
+            clayCanvas.width = Math.max(300, rect.width);
+            clayCanvas.height = 420;
+            if (clayPoints.length === 0) resetClay();
+            else drawClay();
+        }
+
+        function setClayMode(m) {
+            clayMode = m;
+            document.querySelectorAll('.clay-mode-btn').forEach(b => {
+                b.className = 'clay-mode-btn flex-1 bg-white text-[#2b2d7a] border-2 border-[#d0c4f7] font-bold py-3 px-3 rounded-2xl text-sm';
+            });
+            document.getElementById(`clay-${m}`).className = 'clay-mode-btn flex-1 bg-[#4a3f99] text-white border-2 border-[#4a3f99] font-bold py-3 px-3 rounded-2xl text-sm';
+        }
+
+        function selectClayColor(hex) {
+            const bigint = parseInt(hex.slice(1), 16);
+            clayPaintColor = { r: (bigint >> 16) & 255, g: (bigint >> 8) & 255, b: bigint & 255 };
+            state.usedColors.add(hex);
+            setClayMode('paint');
+            showToast('已選擇水彩顏料，在黏土上塗抹調色吧！');
+        }
+
+        function resetClay() {
+            const cx = clayCanvas.width / 2;
+            const cy = clayCanvas.height / 2;
+            const size = 180;
+            clayPoints = [];
+            const perSide = 12;
+            for (let i = 0; i < perSide; i++) clayPoints.push({ x: cx - size/2 + (size/perSide)*i, y: cy - size/2, r: 225, g: 195, b: 255 });
+            for (let i = 0; i < perSide; i++) clayPoints.push({ x: cx + size/2, y: cy - size/2 + (size/perSide)*i, r: 210, g: 185, b: 250 });
+            for (let i = 0; i < perSide; i++) clayPoints.push({ x: cx + size/2 - (size/perSide)*i, y: cy + size/2, r: 195, g: 175, b: 245 });
+            for (let i = 0; i < perSide; i++) clayPoints.push({ x: cx - size/2, y: cy + size/2 - (size/perSide)*i, r: 215, g: 190, b: 255 });
+            drawClay();
+        }
+
+        function sculptClay(e) {
+            const rect = clayCanvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) * (clayCanvas.width / rect.width);
+            const my = (e.clientY - rect.top) * (clayCanvas.height / rect.height);
+            state.strokeCount++;
+
+            clayPoints.forEach((pt, idx) => {
+                const dx = pt.x - mx;
+                const dy = pt.y - my;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 85) {
+                    const strength = (1 - dist / 85) * 0.25;
+                    if (clayMode === 'push') {
+                        pt.x += (dx / (dist + 1)) * 12 * strength;
+                        pt.y += (dy / (dist + 1)) * 12 * strength;
+                    } else if (clayMode === 'paint') {
+                        pt.r = Math.round(pt.r + (clayPaintColor.r - pt.r) * strength * 1.6);
+                        pt.g = Math.round(pt.g + (clayPaintColor.g - pt.g) * strength * 1.6);
+                        pt.b = Math.round(pt.b + (clayPaintColor.b - pt.b) * strength * 1.6);
+                    } else if (clayMode === 'smooth') {
+                        const prev = clayPoints[(idx - 1 + clayPoints.length) % clayPoints.length];
+                        const next = clayPoints[(idx + 1) % clayPoints.length];
+                        pt.x += ((prev.x + next.x) / 2 - pt.x) * 0.25;
+                        pt.y += ((prev.y + next.y) / 2 - pt.y) * 0.25;
+                    }
+                }
+            });
+            drawClay();
+        }
+
+        function drawClay() {
+            const w = clayCanvas.width;
+            const h = clayCanvas.height;
+            clayCtx.clearRect(0, 0, w, h);
+
+            clayCtx.fillStyle = '#c9c2f5';
+            clayCtx.beginPath();
+            clayCtx.ellipse(w/2, h/2 + 95, 165, 36, 0, 0, Math.PI * 2);
+            clayCtx.fill();
+            clayCtx.fillStyle = '#ffffff';
+            clayCtx.beginPath();
+            clayCtx.ellipse(w/2, h/2 + 86, 155, 30, 0, 0, Math.PI * 2);
+            clayCtx.fill();
+
+            const avgR = Math.round(clayPoints.reduce((s, p) => s + p.r, 0) / clayPoints.length);
+            const avgG = Math.round(clayPoints.reduce((s, p) => s + p.g, 0) / clayPoints.length);
+            const avgB = Math.round(clayPoints.reduce((s, p) => s + p.b, 0) / clayPoints.length);
+
+            const grad = clayCtx.createRadialGradient(w/2 - 35, h/2 - 45, 18, w/2, h/2, 160);
+            grad.addColorStop(0, `rgb(${Math.min(255, avgR+40)},${Math.min(255, avgG+40)},${Math.min(255, avgB+40)})`);
+            grad.addColorStop(0.65, `rgb(${avgR},${avgG},${avgB})`);
+            grad.addColorStop(1, `rgb(${Math.max(0, avgR-55)},${Math.max(0, avgG-55)},${Math.max(0, avgB-55)})`);
+
+            clayCtx.save();
+            clayCtx.shadowColor = 'rgba(43, 45, 122, 0.25)';
+            clayCtx.shadowBlur = 24;
+            clayCtx.shadowOffsetY = 12;
+            clayCtx.fillStyle = grad;
+            clayCtx.beginPath();
+            clayPoints.forEach((p, i) => {
+                const next = clayPoints[(i + 1) % clayPoints.length];
+                const mx = (p.x + next.x) / 2;
+                const my = (p.y + next.y) / 2;
+                if (i === 0) clayCtx.moveTo(mx, my);
+                else clayCtx.quadraticCurveTo(p.x, p.y, mx, my);
+            });
+            clayCtx.closePath();
+            clayCtx.fill();
+            clayCtx.restore();
+
+            clayPoints.forEach(p => {
+                const rg = clayCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 38);
+                rg.addColorStop(0, `rgba(${p.r},${p.g},${p.b},0.35)`);
+                rg.addColorStop(1, `rgba(${p.r},${p.g},${p.b},0)`);
+                clayCtx.fillStyle = rg;
+                clayCtx.beginPath();
+                clayCtx.arc(p.x, p.y, 38, 0, Math.PI * 2);
+                clayCtx.fill();
+            });
+        }
+
+        /* =========================================================
+           完成創作 -> AI 分析 (含 Gemini API + 本地優雅備援)
+        ========================================================= */
+        async function finishArtwork(type) {
+            state.lastMedium = type;
+            if (type === 'painting') state.lastArtworkDataUrl = paintCanvas.toDataURL('image/png');
+            else if (type === 'collage') state.lastArtworkDataUrl = exportCollageToDataUrl();
+            else state.lastArtworkDataUrl = clayCanvas.toDataURL('image/png');
+
+            document.getElementById('result-artwork-img').src = state.lastArtworkDataUrl;
+            document.getElementById('nav-result-btn').classList.remove('hidden');
+            navigateTo('result');
+
+            document.getElementById('ai-loading').classList.remove('hidden');
+            document.getElementById('ai-content-box').classList.add('hidden');
+
+            const mediumNames = { painting: '繪畫', collage: '拼貼', clay: '黏土雕塑' };
+            const colors = Array.from(state.usedColors).join(', ') || '柔和色調';
+            const prompt = `你是一位溫暖且具同理心的藝術治療陪伴者。使用者剛剛在「藝術治療心靈畫室」完成了「${mediumNames[type]}」創作，使用的色系包含：${colors}，操作互動次數約 ${state.strokeCount} 次。
+請用繁體中文回覆一段 JSON，包含兩個欄位：
+1. "analysis"：約 60-90 字，溫柔理解這份創作呈現的情緒與狀態，語氣正向、不批判。
+2. "encouragement"：約 25-40 字，一句給使用者的溫暖鼓勵話語。`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                const resp = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: { responseMimeType: 'application/json' }
+                    })
+                });
+                const data = await resp.json();
+                const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.aiAnalysis = parsed.analysis;
+                    state.aiEncouragement = parsed.encouragement;
+                } else {
+                    throw new Error('Empty AI response');
+                }
+            } catch (e) {
+                const fallback = {
+                    painting: {
+                        analysis: '你透過自由流動的色彩與筆觸，為內心開闢了一個安全呼吸的角落。每一道重疊的顏色，都像是你溫柔整理情緒的痕跡，顯示你正在學習接納自己當下的感受。',
+                        encouragement: '允許自己慢慢來，你的每一筆色彩都值得被看見與珍藏。'
+                    },
+                    collage: {
+                        analysis: '你在剪裁、撕貼與層疊的過程中，把看似零散的想法重新組合成專屬的風景。這代表你具備很強的內在整合力，正試著為生活中的碎片找到合適的位置。',
+                        encouragement: '就算不完美，你拼湊出來的模樣依然獨一無二且充滿力量。'
+                    },
+                    clay: {
+                        analysis: '透過雙手一次次的推拉與揉合色彩，你將無形的情緒化為具體可觸碰的形狀。這份專注的觸感陪伴你把焦慮慢慢釋放出來，展現了你內心柔軟又堅韌的能量。',
+                        encouragement: '你比自己想像得更有韌性，謝謝今天好好照顧自己的你。'
+                    }
+                };
+                state.aiAnalysis = fallback[type].analysis;
+                state.aiEncouragement = fallback[type].encouragement;
+            }
+
+            document.getElementById('ai-analysis-text').textContent = state.aiAnalysis;
+            document.getElementById('ai-encouragement-text').textContent = state.aiEncouragement;
+            document.getElementById('ai-loading').classList.add('hidden');
+            document.getElementById('ai-content-box').classList.remove('hidden');
+        }
+
+        /* =========================================================
+           合成「作品圖片 + AI 分析鼓勵文字」並下載 PNG
+        ========================================================= */
+        function downloadCombinedImage() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+
+            const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+            bg.addColorStop(0, '#1a1b4b');
+            bg.addColorStop(0.5, '#2b2d7a');
+            bg.addColorStop(1, '#4a3f99');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            ctx.fillStyle = '#ffffff';
+            roundRect(ctx, 60, 110, 960, 1160, 40);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffd166';
+            ctx.font = '900 44px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('藝術治療心靈畫室', 540, 74);
+
+            const img = new Image();
+            img.onload = () => {
+                ctx.save();
+                roundRect(ctx, 110, 160, 860, 560, 24);
+                ctx.clip();
+                ctx.fillStyle = '#f8f6ff';
+                ctx.fillRect(110, 160, 860, 560);
+                const ratio = Math.min(860 / img.width, 560 / img.height);
+                const dw = img.width * ratio;
+                const dh = img.height * ratio;
+                ctx.drawImage(img, 110 + (860 - dw) / 2, 160 + (560 - dh) / 2, dw, dh);
+                ctx.restore();
+
+                ctx.strokeStyle = '#d0c4f7';
+                ctx.lineWidth = 6;
+                roundRect(ctx, 110, 160, 860, 560, 24);
+                ctx.stroke();
+
+                ctx.fillStyle = '#4a3f99';
+                ctx.font = '900 32px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('✨ AI 心靈分析', 110, 795);
+
+                ctx.fillStyle = '#2b2d7a';
+                ctx.font = '500 28px "Noto Sans TC", sans-serif';
+                wrapText(ctx, state.aiAnalysis, 110, 855, 860, 44);
+
+                ctx.fillStyle = '#fff9db';
+                roundRect(ctx, 110, 1060, 860, 150, 28);
+                ctx.fill();
+                ctx.strokeStyle = '#ffd166';
+                ctx.lineWidth = 4;
+                roundRect(ctx, 110, 1060, 860, 150, 28);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e67700';
+                ctx.font = '700 24px "Noto Sans TC", sans-serif';
+                ctx.fillText('⭐ 給你的鼓勵話語', 148, 1108);
+
+                ctx.fillStyle = '#995c00';
+                ctx.font = '700 28px "Noto Sans TC", sans-serif';
+                wrapText(ctx, state.aiEncouragement, 148, 1158, 780, 40);
+
+                const link = document.createElement('a');
+                link.download = `藝術治療心靈畫室_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('已合成並開始下載你的專屬作品！');
+            };
+            img.src = state.lastArtworkDataUrl;
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            let line = '';
+            for (let i = 0; i < text.length; i++) {
+                const testLine = line + text[i];
+                if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+                    ctx.fillText(line, x, y);
+                    line = text[i];
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, y);
+        }
+    </script>
+</body>
+</html>
